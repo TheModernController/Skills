@@ -741,7 +741,9 @@ class Publisher:
         if reqs:
             self.b.batch_update(reqs)
         lay = self.dir / "layout.json"
-        version = json.loads(lay.read_text(encoding="utf-8")).get("version", 0) if lay.exists() else 0
+        info = json.loads(lay.read_text(encoding="utf-8")) if lay.exists() else {}
+        # The look belongs to one sheet: a sheet connected later (Google after the local stand-in) gets it too.
+        version = info.get("version", 0) if info.get("target") == self.b_target() else 0
         if version < LAYOUT_VERSION:
             meta = self.b.meta()
             restyle = []
@@ -753,7 +755,8 @@ class Publisher:
             restyle.append({"unmergeCells": {"range": grid(have["Dashboard"], 0, ROWS, 0, COLS)}})
             restyle += layout_formatting(have)
             self.b.batch_update(restyle)
-            lay.write_text(json.dumps({"version": LAYOUT_VERSION, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}), encoding="utf-8")
+            lay.write_text(json.dumps({"version": LAYOUT_VERSION, "target": self.b_target(),
+                                       "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}), encoding="utf-8")
             done.append(f"applied the dashboard's look (layout version {LAYOUT_VERSION})")
         hdr = self.b.values(INPUT_TAB, 1, len(INPUT_HEADER))[0]
         if [str(x) for x in hdr] != INPUT_HEADER:
