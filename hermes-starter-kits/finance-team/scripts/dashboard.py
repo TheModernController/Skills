@@ -153,6 +153,7 @@ class LocalSheets:
     def __init__(self, path: Path, fail_after_requests: int | None = None):
         self.path = Path(path)
         self.fail_after = fail_after_requests   # tests: raise mid-publish, as a dropped connection would
+        self.target = f"local:{self.path.name}"   # where a publish went, so connecting another sheet publishes to it
         self.calls = 0
         if not self.path.exists():
             self._save({"title": "Untitled spreadsheet", "sheets": {}, "next_id": 1, "charts": [], "protected": []})
@@ -281,6 +282,7 @@ class GoogleSheets:
             str(key_file), scopes=["https://www.googleapis.com/auth/spreadsheets"])
         self.http = AuthorizedSession(creds)
         self.id = spreadsheet_id
+        self.target = f"google:{spreadsheet_id}"
         self.client_email = creds.service_account_email
 
     def _check(self, r):
@@ -761,11 +763,16 @@ class Publisher:
         return done
 
     # -- people's edits ---------------------------------------------------------
+    def b_target(self) -> str:
+        return getattr(self.b, "target", "")
+
     def detect_edits(self) -> list[dict]:
         last = self.dir / "last-written.json"
         if not last.exists():
             return []
         written = json.loads(last.read_text(encoding="utf-8"))
+        if written.get("target", self.b_target()) != self.b_target():
+            return []   # last written to another sheet (the local stand-in before Google was connected): nothing to compare
         edits = []
         for t, rows in written["tabs"].items():
             now = self.b.values(t)
@@ -836,9 +843,10 @@ class Publisher:
             self.b.batch_update([banner_request(ids["Dashboard"], f"PUBLISH CHECK FAILED for run {model['run_id']}: don't rely on these "
                                                                    f"figures. {len(problems)} difference(s); see the keeper's log.")])
         else:
-            (self.dir / "last-written.json").write_text(json.dumps({"run_id": model["run_id"], "tabs": model["tabs"]}, default=str), encoding="utf-8")
+            (self.dir / "last-written.json").write_text(json.dumps({"run_id": model["run_id"], "tabs": model["tabs"], "target": self.b_target()}, default=str), encoding="utf-8")
             (self.dir / "published.json").write_text(json.dumps({"run_id": model["run_id"], "at": receipt["started"],
-                                                                 "model_sha256": receipt["model_sha256"]}), encoding="utf-8")
+                                                                 "model_sha256": receipt["model_sha256"], "target": self.b_target()}),
+                                                      encoding="utf-8")
         receipt["finished"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         (self.dir / "publishes").mkdir(exist_ok=True)
         (self.dir / "publishes" / f"{model['run_id']}_{receipt['started'][:19].replace(':', '')}.json").write_text(

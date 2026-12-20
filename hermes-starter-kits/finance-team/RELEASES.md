@@ -19,6 +19,8 @@ The kit is released part by part, with each part of the video series, so it alwa
 | Schedules (off) | `schedules/weekly-refresh.toml` |
 | Guides | `README.md`, `INSTALL.md`, `GOOGLE-SETUP.md`, `DATA-DROPS.md`, `CUSTOMIZE.md`, `REVIEWING.md`, `SCHEDULES.md`, `TROUBLESHOOTING.md`, `VERSIONS.md`, `RELEASES.md`, `LICENSE`, `THIRD_PARTY_NOTICES.md` |
 
+**Fix, 20 December 2026:** connecting a Google Sheet after setup (the order in [INSTALL.md](INSTALL.md)) now gets the current forecast on the next `team.sh refresh`. Before, the refresh said "nothing new" and left the new sheet empty until the next week's data arrived. If you installed before this fix, download `scripts/keeper.py` and `scripts/dashboard.py` again, then run `bash setup/team.sh stop` and `bash setup/team.sh start`.
+
 ## Held back until Parts 2 and 3
 
 These files are in the development copy but aren't part of the Part 1 release. The auditor's and assistant's services in `docker/compose.yaml` sit behind Compose *profiles* (`auditor`, `assistant`), so `team.sh setup` (analyst by default) never starts them.

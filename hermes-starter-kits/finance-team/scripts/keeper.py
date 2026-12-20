@@ -185,7 +185,12 @@ def run_refresh(p: Paths, trigger: str, today: str | None = None, b=None) -> dic
     failed = [x for x in out.get("results", []) if x.get("outcome") == "failed"]
     summary = {"trigger": trigger, "results": out.get("results", []), "last_good_run": state.get("last_good", {}).get("run_id")}
     try:
-        if state.get("last_good") and state["last_good"]["run_id"] != published.get("run_id"):
+        if b is None:
+            b, _ = backend(p)
+        # Publish when there's a newer run, or when the sheet has changed since the last publish (a Google
+        # sheet connected after setup published to the local stand-in, or a different sheet): it gets the current run.
+        moved = published.get("target") != getattr(b, "target", None)
+        if state.get("last_good") and (state["last_good"]["run_id"] != published.get("run_id") or moved):
             summary["publish"] = publish_run(p, state["last_good"]["run_id"], b)
         if failed:
             publisher(p, b).mark_failed_refresh(state)
