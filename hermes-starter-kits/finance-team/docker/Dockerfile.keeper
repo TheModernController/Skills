@@ -1,0 +1,10 @@
+# The keeper: the bot image's Python and workflow packages, plus google-auth and requests for the
+# Sheets API. Hermes is in the base image but never started here (the entrypoint is keeper.py).
+ARG BOT_IMAGE=hermes-finance-bot:0.23.5-1
+FROM ${BOT_IMAGE}
+USER root
+COPY requirements-keeper.txt /opt/fas/requirements-keeper.txt
+RUN /opt/fas-venv/bin/python -m pip install --no-cache-dir --require-hashes --only-binary=:all: --no-deps -r /opt/fas/requirements-keeper.txt \
+ && /opt/fas-venv/bin/python -c "import google.auth, requests; print('keeper venv ok', google.auth.__version__, requests.__version__)"
+LABEL org.opencontainers.image.title="hermes-finance-team keeper" \
+      org.opencontainers.image.description="Records keeper for the finance-team starter kit: no AI; Google Sheets publishing"

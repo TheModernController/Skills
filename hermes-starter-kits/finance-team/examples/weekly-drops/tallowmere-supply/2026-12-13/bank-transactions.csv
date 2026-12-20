@@ -1,0 +1,8 @@
+account_id,date,description,type,reference,amount
+OPER,2026-12-08,ACH BRIGHTVALE FREIGHT,ACH,BVF-3310,-12400.00
+OPER,2026-12-09,"Racking deposit, Stellan Storage Systems",ACH,RACK-DEP,-35000.00
+OPER,2026-12-10,ACH DUNMORE ELECTRICAL WHOLESALE,ACH,DEW-5560,-25600.00
+OPER,2026-12-10,"Customer payment, Corran Medical Centers",DEP,INV-30411,62300.00
+OPER,2026-12-11,"Wire, Marrowfield Lamp Works",WIRE,MLW-88412,-196400.00
+OPER,2026-12-11,"Customer payment, Pellham Unified Schools",DEP,INV-30451,91500.00
+OPER,2026-12-11,"Customer payment, Ashby Property Management",DEP,INV-30436,48900.00

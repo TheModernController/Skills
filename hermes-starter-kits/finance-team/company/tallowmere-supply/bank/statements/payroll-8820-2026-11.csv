@@ -1,0 +1,6 @@
+date,description,type,reference,amount,running_balance
+2026-11-01,Opening balance,,,,24950.00
+2026-11-03,Transfer from operating account,XFER,XFER-1103,88000.00,112950.00
+2026-11-06,"Payroll, pay date 6 Nov",ACH,PR-2026-11-06,-87640.00,25310.00
+2026-11-17,Transfer from operating account,XFER,XFER-1117,88000.00,113310.00
+2026-11-20,"Payroll, pay date 20 Nov",ACH,PR-2026-11-20,-88310.00,25000.00

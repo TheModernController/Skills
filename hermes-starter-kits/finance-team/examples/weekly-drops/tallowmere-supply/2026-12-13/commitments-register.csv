@@ -1,0 +1,21 @@
+commitment_id,description,counterparty,category,amount,amount_basis,cash_date,date_basis,source_ref
+PAY-2026-12-04,Payroll run (net pay and taxes),Payroll,Payroll,,estimate (assumption A-06),2026-12-04,documented: payroll calendar PC-2026,commitments/payroll-calendar-2026-27.csv
+PAY-2026-12-18,Payroll run (net pay and taxes),Payroll,Payroll,,estimate (assumption A-06),2026-12-18,documented: payroll calendar PC-2026,commitments/payroll-calendar-2026-27.csv
+PAY-2026-12-31,Payroll run (net pay and taxes),Payroll,Payroll,,estimate (assumption A-06),2026-12-31,documented: payroll calendar PC-2026; Calendar pay date 1 Jan 2027 is a bank holiday; paid the previous business day,commitments/payroll-calendar-2026-27.csv
+PAY-2027-01-15,Payroll run (net pay and taxes),Payroll,Payroll,,estimate (assumption A-06),2027-01-15,documented: payroll calendar PC-2026,commitments/payroll-calendar-2026-27.csv
+PAY-2027-01-29,Payroll run (net pay and taxes),Payroll,Payroll,,estimate (assumption A-06),2027-01-29,documented: payroll calendar PC-2026,commitments/payroll-calendar-2026-27.csv
+PAY-2027-02-12,Payroll run (net pay and taxes),Payroll,Payroll,,estimate (assumption A-06),2027-02-12,documented: payroll calendar PC-2026,commitments/payroll-calendar-2026-27.csv
+PAY-2027-02-26,Payroll run (net pay and taxes),Payroll,Payroll,,estimate (assumption A-06),2027-02-26,documented: payroll calendar PC-2026,commitments/payroll-calendar-2026-27.csv
+BON-2026,Year-end bonuses,Employees,Payroll,64000.00,documented: board-approved bonus schedule BS-2026,2026-12-18,documented: bonus schedule,commitments/bonus-schedule-BS-2026.csv
+RENT-2026-12,Warehouse and showroom rent,Fenwick Yard Properties,Rent,26500.00,documented: lease LS-2024-07,2026-12-01,documented: lease (due on the 1st),lease LS-2024-07
+RENT-2027-01,Warehouse and showroom rent,Fenwick Yard Properties,Rent,26500.00,documented: lease LS-2024-07,2026-12-31,"documented: lease; 1 Jan is a bank holiday, paid the previous business day",lease LS-2024-07
+RENT-2027-02,Warehouse and showroom rent,Fenwick Yard Properties,Rent,26500.00,documented: lease LS-2024-07,2027-02-01,documented: lease (due on the 1st),lease LS-2024-07
+LOAN-2026-12,Term loan TL-3301 payment,Quillon Bank (fictional),Debt service,14200.00,documented: loan schedule,2026-12-15,documented: auto-debit on the 15th,loan schedule TL-3301
+LOAN-2027-01,Term loan TL-3301 payment,Quillon Bank (fictional),Debt service,14200.00,documented: loan schedule,2027-01-15,documented: auto-debit on the 15th,loan schedule TL-3301
+LOAN-2027-02,Term loan TL-3301 payment,Quillon Bank (fictional),Debt service,14200.00,documented: loan schedule,2027-02-16,documented: 15 Feb 2027 is a bank holiday; the debit posts the next business day,loan schedule TL-3301
+TAX-2026-Q4,Q4 estimated income tax payment,Tax authority,Tax,,estimate (assumption A-07),2026-12-15,documented: estimated-tax due date,tax workpaper TW-Q4-2026
+INS-2027,Annual property and liability insurance renewal (policy renews 1 Jan 2027),Harrowgate Mutual (fictional),Insurance,47500.00,documented: renewal invoice HM-2027-118,2027-01-04,documented: invoice due date; paid by ACH that day,renewal invoice HM-2027-118
+RACK-DEP,Warehouse racking deposit,Stellan Storage Systems,Capital,35000.00,documented: signed contract SSS-4471,2026-12-09,documented: contract payment date,contract SSS-4471
+RENT-2027-03,Warehouse and showroom rent,Fenwick Yard Properties,Rent,26500.00,documented: lease LS-2024-07,2027-03-01,documented: lease (due on the 1st),lease LS-2024-07
+PAY-2027-03-12,Payroll run (net pay and taxes),Payroll,Payroll,,estimate (assumption A-06),2027-03-12,documented: payroll calendar PC-2027,commitments/payroll-calendar-2026-27.csv
+LOAN-2027-03,Term loan TL-3301 payment,Quillon Bank (fictional),Debt service,14200.00,documented: loan schedule,2027-03-15,documented: auto-debit on the 15th,loan schedule TL-3301

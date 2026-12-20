@@ -1,0 +1,10 @@
+# Weekly forecast refresh, run by the keeper (no AI, no cost): validate the newest data drop, roll
+# the forecast forward, publish it to the dashboard. If the slot passes while the PC or the distro is
+# off, the keeper runs it once when it next starts (a catch-up), not once per missed week.
+#
+# Off until you approve the schedule. The analyst's briefing for the new run is a separate step
+# (it uses the model); see SCHEDULES.md.
+enabled = false
+day = "monday"
+time = "07:00"
+timezone = "America/Chicago"

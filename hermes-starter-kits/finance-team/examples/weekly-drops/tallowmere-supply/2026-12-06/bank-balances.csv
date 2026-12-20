@@ -1,0 +1,3 @@
+account_id,account_name,bank,account_last4,statement_date,closing_balance
+OPER,Operating account,Quillon Bank (fictional),4417,2026-12-06,275950.00
+PAYR,Payroll account,Quillon Bank (fictional),8820,2026-12-06,24580.00

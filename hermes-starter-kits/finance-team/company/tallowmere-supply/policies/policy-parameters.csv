@@ -1,0 +1,3 @@
+parameter,value,unit,effective_date,jurisdiction,source
+minimum_cash_buffer,100000,USD,2026-07-01,United States (internal policy),"Treasury policy TP-1, section 3"
+ap_payment_timing,due_date,,2026-07-01,United States (internal policy),"Treasury policy TP-1, section 5: pay approved invoices on the due date"

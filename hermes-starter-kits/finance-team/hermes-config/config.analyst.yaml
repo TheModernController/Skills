@@ -1,0 +1,66 @@
+# Hermes v0.23.5 settings for the Cash-Flow Analyst. Every key here exists in this
+# version's built-in defaults (hermes_cli/config_defaults.py); anything not listed keeps
+# Hermes's default. Secrets do not go in this file: the API key lives in .env, mode 600.
+_config_version: 54
+
+model:
+  provider: anthropic            # direct Anthropic API, billed to your API key's workspace
+  default: claude-sonnet-5-5
+
+timezone: America/Chicago        # change to yours; schedules and reminders use it
+
+terminal:
+  backend: local                 # commands run inside this bot's container, nowhere else
+  cwd: /workspace/analyst
+
+approvals:
+  mode: manual                   # commands Hermes rates as risky wait for an approval click.
+                                 # A conversational control, not a security boundary: a signed-in
+                                 # user can bypass it with the YOLO toggle. The read-only folders
+                                 # are what actually protect the records.
+  timeout: 300                   # an unanswered prompt is denied
+  cron_mode: deny                # scheduled runs never get risky commands
+  single_query_mode: deny
+  unattended_mode: deny
+
+auth:
+  adopt_external_logins: false   # never borrow Claude Code or Codex logins
+
+memory:
+  write_approval: true           # memory updates wait for /memory approve
+
+skills:
+  write_approval: true           # skill changes wait for /skills approve
+  external_dirs: [/workspace/kit/skills]   # the bot's instructions, mounted read-only
+  project_discovery: false
+
+cron:
+  allow_agent_scheduling: false  # scheduled runs cannot create more schedules
+
+security:
+  allow_private_urls: false
+
+telemetry:
+  shared_metrics:
+    enabled: false
+    send: false
+
+# The Webapp: this bot's workspace in your browser. It listens on all addresses INSIDE the
+# container; docker/compose.yaml publishes it to 127.0.0.1 only. Sign-in is required: set the
+# password with setup/team.sh setup (stored as a hash under dashboard.basic_auth, never in plain text).
+webapp:
+  enabled: true
+  host: 0.0.0.0
+  port: 9120
+
+# The messaging-app plugins Hermes enables by default aren't used here.
+plugins:
+  disabled: [qqbot, weixin]
+
+# Tools switched off on every surface (the Webapp and the terminal alike).
+agent:
+  disabled_toolsets: [web, browser, computer_use, connections, delegation, vision, image_gen, tts, cronjob, memory]   # memory: the team's reviewable records replace Hermes's own notes
+
+# Tools the analyst may use in a terminal chat (the same set as above, listed positively).
+platform_toolsets:
+  cli: [clarify, code_execution, file, session_search, skills, terminal, todo]

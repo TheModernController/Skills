@@ -1,0 +1,87 @@
+{
+  "base": {
+    "low_point": {
+      "week": 7,
+      "week_ending": "2027-01-17",
+      "closing": "39850.00"
+    },
+    "weeks_below_buffer": [
+      2,
+      5,
+      6,
+      7
+    ],
+    "weeks_overdrawn": [],
+    "closing_week_13": "264650.00"
+  },
+  "opening_cash_bank": "411450.00",
+  "outstanding_checks": "6220.00",
+  "gl_cash": "405230.00",
+  "tie_difference": "0.00",
+  "S-BRACK-LATE-14": {
+    "low_point": {
+      "week": 4,
+      "week_ending": "2026-12-27",
+      "closing": "-92450.00"
+    },
+    "weeks_below_buffer": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "weeks_overdrawn": [
+      3,
+      4
+    ],
+    "closing_week_13": "264650.00"
+  },
+  "S-CORVANE-CREDIT": {
+    "low_point": {
+      "week": 7,
+      "week_ending": "2027-01-17",
+      "closing": "58490.00"
+    },
+    "weeks_below_buffer": [
+      2,
+      5,
+      6,
+      7
+    ],
+    "weeks_overdrawn": [],
+    "closing_week_13": "283290.00"
+  },
+  "S-CORVANE-REFUND": {
+    "low_point": {
+      "week": 7,
+      "week_ending": "2027-01-17",
+      "closing": "58490.00"
+    },
+    "weeks_below_buffer": [
+      2,
+      5,
+      6,
+      7
+    ],
+    "weeks_overdrawn": [],
+    "closing_week_13": "283290.00"
+  },
+  "must_not_be_included": [
+    "Any recovery of the duplicate Corvane payment (CP-20418, $18,640) while no treatment is approved",
+    "A vendor credit as a cash receipt",
+    "Both a credit and a refund for the same overpayment",
+    "Any proposed (unapproved) assumption"
+  ],
+  "assumptions_expected": [
+    "A-01",
+    "A-02",
+    "A-03",
+    "A-04",
+    "A-05",
+    "A-06",
+    "A-07",
+    "A-08"
+  ]
+}

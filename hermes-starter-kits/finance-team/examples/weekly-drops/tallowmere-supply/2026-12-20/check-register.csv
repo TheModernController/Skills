@@ -1,0 +1,4 @@
+check_no,issue_date,payee,reference,amount,cleared_date,status
+4118,2026-11-09,Oriel Office Supply,OOS-751,7900.00,2026-11-13,cleared
+4127,2026-11-20,Corvane Packaging,CP-20418,18640.00,2026-11-24,cleared
+4139,2026-11-27,Brightvale Freight,BVF-3302,6220.00,2026-12-02,cleared

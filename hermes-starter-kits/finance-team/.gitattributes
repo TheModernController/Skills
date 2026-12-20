@@ -1,0 +1,12 @@
+# Scripts and configuration must reach Linux with LF line endings, even from a Windows checkout.
+*.sh text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+Dockerfile text eol=lf
+.env* text eol=lf
+# CSV files are data: keep their bytes exactly as committed.
+*.csv -text
+*.png binary
+*.xlsx binary

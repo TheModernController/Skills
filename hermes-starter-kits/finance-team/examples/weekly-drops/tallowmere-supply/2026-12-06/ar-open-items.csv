@@ -1,0 +1,10 @@
+invoice,customer,invoice_date,due_date,amount
+INV-30411,Corran Medical Centers,2026-11-04,2026-12-04,62300.00
+INV-30436,Ashby Property Management,2026-11-10,2026-12-10,48900.00
+INV-30442,Brackenholt Hotels,2026-11-15,2026-12-15,214800.00
+INV-30447,Selwyn & Marr Architects,2026-11-16,2026-12-16,18000.00
+INV-30451,Pellham Unified Schools,2026-11-22,2026-12-22,91500.00
+INV-30455,Ombry Hardware,2026-11-23,2026-12-23,10000.00
+INV-30462,Brackenholt Hotels,2026-12-01,2026-12-31,58400.00
+INV-30466,Ashby Property Management,2026-12-03,2027-01-02,22700.00
+INV-30470,Selwyn & Marr Architects,2026-12-04,2027-01-04,9900.00

@@ -1,0 +1,2 @@
+facility,lender,limit,drawn,rate_basis,current_rate_percent,rate_as_of,unused_fee_percent,terms,source
+Quillon revolving line RLOC-2291,Quillon Bank (fictional),250000.00,0.00,prime + 2.00%,9.25,2026-12-01,0.25,"Draws in multiples of $10,000 with one business day's notice; repay any time; interest monthly, actual/365. Covenant: month-end cash of at least $50,000.","Loan agreement RLOC-2291 (fictional), schedule A"

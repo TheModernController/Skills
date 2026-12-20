@@ -1,0 +1,12 @@
+vendor,invoice,invoice_date,due_date,amount,note
+Oriel Office Supply,OOS-772,2026-11-02,2026-12-02,6000.00,
+Dunmore Electrical Wholesale,DEW-5521,2026-11-03,2026-12-03,18900.00,
+Halloway Fasteners,HF-1190,2026-11-04,2026-12-04,9880.00,
+Brightvale Freight,BVF-3310,2026-11-08,2026-12-08,12400.00,
+Dunmore Electrical Wholesale,DEW-5560,2026-11-10,2026-12-10,25600.00,
+Marrowfield Lamp Works,MLW-88412,2026-11-11,2026-12-11,196400.00,Holiday stock order
+Sable Ridge Utilities,SRU-1125,2026-11-16,2026-12-16,7300.00,
+Halloway Fasteners,HF-1214,2026-11-18,2026-12-18,14700.00,
+Brightvale Freight,BVF-3355,2026-11-22,2026-12-22,8600.00,
+Oriel Office Supply,OOS-790,2026-11-23,2026-12-23,8400.00,
+Corvane Packaging,CP-20977,2026-11-24,2027-01-08,22300.00,45-day terms

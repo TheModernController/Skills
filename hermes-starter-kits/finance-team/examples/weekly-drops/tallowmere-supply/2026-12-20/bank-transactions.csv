@@ -1,0 +1,4 @@
+account_id,date,description,type,reference,amount
+OPER,2026-12-15,"Loan payment, term loan TL-3301",ACH,LOAN-2026-12,-14200.00
+OPER,2026-12-15,Estimated tax payment Q4,ACH,TAX-2026-Q4,-58000.00
+OPER,2026-12-15,"Customer payment, Brackenholt Hotels",DEP,INV-30442,214800.00

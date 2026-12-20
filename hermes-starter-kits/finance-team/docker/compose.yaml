@@ -1,0 +1,174 @@
+# Hermes finance team: one container per bot. Start and stop the team with setup/team.sh;
+# it runs these services for you.
+#
+# Each bot serves its own Hermes Webapp (the Desktop workspace, in your browser), published to
+# 127.0.0.1 only, so it's reachable from this PC and nothing else, and only after you sign in:
+#   analyst  http://localhost:${KIT_ANALYST_PORT:-19131}
+#   auditor  http://localhost:${KIT_AUDITOR_PORT:-19132}
+#   assistant http://localhost:${KIT_ASSISTANT_PORT:-19133}
+#
+# What each container can reach:
+#   /opt/data             that bot's own Hermes state (config, sign-in hash, API key in .env, memory, schedules)
+#   /workspace/<bot>      that bot's outputs (read-write)
+#   /workspace/team       read-only: the team's memory, action register, forecasts and dashboard records
+#   /workspace/<bot>/AGENTS.md  read-only: the bot's starting context, rewritten by the keeper from those records
+#   everything else       read-only: company records, approvals, scripts, skills, other bots' outboxes
+# Nothing from your host's home folder, no login folders, no Docker socket.
+#
+# The keeper (no AI, no Anthropic key) is the only writer of team records and the only holder of the
+# Google credential. Bots ask it for changes by filing requests in /workspace/<bot>/outbox/requests.
+
+name: ${KIT_PROJECT_NAME:-hermes-finance}
+
+x-bot: &bot
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: ${KIT_PROJECT_NAME:-hermes-finance}-bot:0.23.5-1
+  command: ["gateway", "run"]          # the Hermes gateway, which serves this bot's Webapp
+  init: false                           # the image runs its own init (s6)
+  stdin_open: true
+  tty: true
+  restart: "no"
+  networks: [bots]
+  cap_drop: [ALL]
+  cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]   # needed only by the image's start-up user remap
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 4g
+  cpus: 2
+  pids_limit: 512
+
+services:
+  analyst:
+    <<: *bot
+    environment:
+      HERMES_UID: ${HERMES_UID:-1000}
+      HERMES_GID: ${HERMES_GID:-1000}
+      TZ: ${KIT_TIMEZONE:-America/Chicago}
+      HERMES_WRITE_SAFE_ROOT: /opt/data:/workspace/analyst
+      HERMES_DASHBOARD_FILES_ROOT: /workspace/analyst   # the Webapp's file browser: this bot's outputs only, never /opt/data (which holds the key)
+      FAS_COMPANY: ${KIT_COMPANY:-tallowmere-supply}   # company folder name under company/
+      FAS_BOT: analyst
+    ports:
+      - "127.0.0.1:${KIT_ANALYST_PORT:-19131}:9120"   # this PC only
+    volumes:
+      - ../state/analyst:/opt/data
+      - ../work/analyst:/workspace/analyst
+      - ../team/${KIT_COMPANY:-tallowmere-supply}:/workspace/team:ro
+      - ../team/${KIT_COMPANY:-tallowmere-supply}/context/analyst.md:/workspace/analyst/AGENTS.md:ro
+      - ../team/${KIT_COMPANY:-tallowmere-supply}/forecast/runs:/workspace/analyst/forecasts:ro   # each published run, in the Webapp's file panel
+      - ../work/auditor/outbox:/workspace/findings:ro   # the auditor's findings: listed, never used
+      - ../company:/workspace/company:ro
+      - ../approvals:/workspace/approvals:ro
+      - ../scripts:/workspace/kit/scripts:ro
+      - ../skills/cash-flow-analyst:/workspace/kit/skills/cash-flow-analyst:ro
+
+  auditor:
+    <<: *bot
+    profiles: [auditor]
+    environment:
+      HERMES_UID: ${HERMES_UID:-1000}
+      HERMES_GID: ${HERMES_GID:-1000}
+      TZ: ${KIT_TIMEZONE:-America/Chicago}
+      HERMES_WRITE_SAFE_ROOT: /opt/data:/workspace/auditor
+      HERMES_DASHBOARD_FILES_ROOT: /workspace/auditor
+      FAS_COMPANY: ${KIT_COMPANY:-tallowmere-supply}
+      FAS_CLOSE_PERIOD: ${KIT_CLOSE_PERIOD:-2026-11}
+      FAS_BOT: auditor
+    ports:
+      - "127.0.0.1:${KIT_AUDITOR_PORT:-19132}:9120"   # this PC only
+    volumes:
+      - ../state/auditor:/opt/data
+      - ../work/auditor:/workspace/auditor
+      - ../team/${KIT_COMPANY:-tallowmere-supply}:/workspace/team:ro
+      - ../team/${KIT_COMPANY:-tallowmere-supply}/context/auditor.md:/workspace/auditor/AGENTS.md:ro
+      - ../company/${KIT_COMPANY:-tallowmere-supply}:/workspace/company/${KIT_COMPANY:-tallowmere-supply}:ro
+      # Close evidence: only the folders the review profiles enable. Add a line to review another folder.
+      - ../close/${KIT_COMPANY:-tallowmere-supply}/policies:/workspace/close/policies:ro
+      - ../close/${KIT_COMPANY:-tallowmere-supply}/${KIT_CLOSE_PERIOD:-2026-11}/reconciliations-schedules:/workspace/close/reconciliations-schedules:ro
+      - ../close/${KIT_COMPANY:-tallowmere-supply}/${KIT_CLOSE_PERIOD:-2026-11}/ap-invoices-payments:/workspace/close/ap-invoices-payments:ro
+      - ../close/${KIT_COMPANY:-tallowmere-supply}/${KIT_CLOSE_PERIOD:-2026-11}/financial-statements:/workspace/close/financial-statements:ro
+      - ../close/${KIT_COMPANY:-tallowmere-supply}/${KIT_CLOSE_PERIOD:-2026-11}/close-tracker-${KIT_CLOSE_PERIOD:-2026-11}.csv:/workspace/close/close-tracker-${KIT_CLOSE_PERIOD:-2026-11}.csv:ro
+      # The other bots' work, to review: read-only.
+      - ../work/analyst:/workspace/review/analyst:ro
+      - ../work/assistant:/workspace/review/assistant:ro
+      - ../approvals:/workspace/approvals:ro
+      - ../scripts:/workspace/kit/scripts:ro
+      - ../skills/junior-auditor:/workspace/kit/skills/junior-auditor:ro
+      - ../review-profiles:/workspace/kit/review-profiles:ro
+
+  assistant:
+    <<: *bot
+    profiles: [assistant]
+    environment:
+      HERMES_UID: ${HERMES_UID:-1000}
+      HERMES_GID: ${HERMES_GID:-1000}
+      TZ: ${KIT_TIMEZONE:-America/Chicago}
+      HERMES_WRITE_SAFE_ROOT: /opt/data:/workspace/assistant
+      HERMES_DASHBOARD_FILES_ROOT: /workspace/assistant
+      FAS_CLOSE_PERIOD: ${KIT_CLOSE_PERIOD:-2026-11}
+      FAS_COMPANY: ${KIT_COMPANY:-tallowmere-supply}
+      FAS_BOT: assistant
+    ports:
+      - "127.0.0.1:${KIT_ASSISTANT_PORT:-19133}:9120"   # this PC only
+    volumes:
+      - ../state/assistant:/opt/data
+      - ../work/assistant:/workspace/assistant
+      - ../team/${KIT_COMPANY:-tallowmere-supply}:/workspace/team:ro
+      - ../team/${KIT_COMPANY:-tallowmere-supply}/context/assistant.md:/workspace/assistant/AGENTS.md:ro
+      - ../close/${KIT_COMPANY:-tallowmere-supply}:/workspace/close:ro
+      - ../approvals:/workspace/approvals:ro
+      - ../work/analyst/outbox:/workspace/inbox/analyst:ro
+      - ../work/auditor/outbox:/workspace/inbox/auditor:ro
+      - ../scripts:/workspace/kit/scripts:ro
+      - ../skills/personal-assistant:/workspace/kit/skills/personal-assistant:ro
+
+  keeper:
+    # The team's records keeper: no AI, no Anthropic key, no ports. It applies the bots' requests by
+    # fixed rules, runs forecast refreshes, and is the only container that can reach Google Sheets.
+    build:
+      context: .
+      dockerfile: Dockerfile.keeper
+      args:
+        BOT_IMAGE: ${KIT_PROJECT_NAME:-hermes-finance}-bot:0.23.5-1
+    image: ${KIT_PROJECT_NAME:-hermes-finance}-keeper:0.23.5-1
+    entrypoint: ["/opt/fas-venv/bin/python", "/workspace/kit/scripts/keeper.py"]
+    command: ["loop"]
+    user: "${HERMES_UID:-1000}:${HERMES_GID:-1000}"
+    restart: "no"
+    networks: [keeper]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 1
+    pids_limit: 128
+    environment:
+      TZ: ${KIT_TIMEZONE:-America/Chicago}
+      FAS_COMPANY: ${KIT_COMPANY:-tallowmere-supply}
+      FAS_SECRETS: /run/fas-secrets
+      FAS_REPLAY: ${KIT_EXAMPLE_REPLAY:-0}   # 1 only for the fictional example: 'today' = the day after the newest drop
+      MPLCONFIGDIR: /tmp
+      HOME: /tmp
+    volumes:
+      - ../scripts:/workspace/kit/scripts:ro
+      - ../schedules:/workspace/kit/schedules:ro
+      - ../company:/workspace/company:ro
+      - ../approvals:/workspace/approvals:ro
+      - ../inbox:/workspace/inbox:ro                     # weekly data drops: inbox/<company>/<as-of>/
+      - ../team:/workspace/team                          # the records it keeps
+      - ../work/analyst/outbox/requests:/workspace/outbox/analyst
+      - ../work/auditor/outbox/requests:/workspace/outbox/auditor
+      - ../work/assistant/outbox/requests:/workspace/outbox/assistant
+      - ../work/controller/requests:/workspace/outbox/controller   # team.sh refresh / memory / register, from you
+      - ../work/analyst:/workspace/review/analyst:ro     # briefings, scenarios and proposals to read
+      - ../work/auditor:/workspace/review/auditor:ro
+      - ../work/assistant:/workspace/review/assistant:ro
+      - ../state/keeper:/run/fas-secrets:ro              # google-key.json and sheet.json: the keeper only
+
+networks:
+  bots:
+    name: ${KIT_PROJECT_NAME:-hermes-finance}-bots
+  keeper:
+    name: ${KIT_PROJECT_NAME:-hermes-finance}-keeper

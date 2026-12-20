@@ -1,0 +1,10 @@
+# Runtime folders: your bots' state (including API keys and the Google key), outputs, the team's
+# records, and the weekly data drops. Never commit these.
+state/
+work/
+team/
+inbox/
+*.tmp
+.env
+__pycache__/
+archive/
