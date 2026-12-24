@@ -165,6 +165,10 @@ ask_keeper() {  # ask_keeper <type> <payload-json> <seconds>
 
 show_status() {
   step "The team"
+  if [ "$company" = tallowmere-supply ] && command -v wslpath >/dev/null; then
+    say "Initial reports folder for File Explorer:"
+    wslpath -w "$kit/Initial Financial Information" || true
+  fi
   for b in "${ALL[@]}"; do
     is_setup "$b" || continue
     state="$(docker inspect -f '{{.State.Status}}' "$project-$b-1" 2>/dev/null || echo 'not created')"
@@ -214,6 +218,7 @@ case "$cmd" in
            compose stop "${BOTS[@]}" "${extra[@]}" 2>&1 | tail -1; say "Stopped: ${BOTS[*]} ${extra[*]}" ;;
   status)  show_status ;;
   check)   bash "$kit/setup/first-run-check.sh" "$@" ;;
+  onboard) source "$kit/setup/onboard.sh" ;;
   approve) python3 "$kit/scripts/review_proposals.py" --kit "$kit" ;;
   key)     bash "$kit/setup/enter-key.sh" "${1:-all}"; pick ""; compose restart "${BOTS[@]}" >/dev/null; say "Restarted: ${BOTS[*]}" ;;
   password) pick ""; start_bots; set_password "${BOTS[@]}" || exit 1; show_status ;;
@@ -226,6 +231,14 @@ case "$cmd" in
     today=()   # example replay: judge "the future" from the drop's own week, as the keeper does
     if [ "$(envval KIT_EXAMPLE_REPLAY)" = 1 ]; then
       d="$(basename "$folder")"; next="$(date -d "$d + 1 day" +%F 2>/dev/null || true)"; [ -n "$next" ] && today=(--today "$next")
+    fi
+    if [ -f "$kit/company/$company/onboarding.json" ]; then
+      docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+        --user "$(id -u):$(id -g)" -v "$kit/scripts:/scripts:ro" -v "$kit/company/$company:/company:ro" \
+        -v "$team:/team:ro" -v "$folder:/reports/$(basename "$folder"):ro" \
+        --entrypoint /opt/fas-venv/bin/python "$project-keeper:0.23.5-1" /scripts/refresh.py check \
+        --company /company --team /team --drop "/reports/$(basename "$folder")" "${today[@]}"
+      exit $?
     fi
     python3 "$kit/scripts/refresh.py" check --team "$team" --drop "$folder" "${today[@]}" ;;
   memory)

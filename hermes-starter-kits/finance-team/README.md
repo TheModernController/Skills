@@ -1,5 +1,7 @@
 # Hermes + Claude finance team: starter kit
 
+**Starting with your own reports?** [Use the guided setup](ONBOARD.md) to go from the practice company to your first forecast.
+
 A small AI finance team that runs on your own Windows PC, built for the three-part video series *Hermes + Claude: The Ultimate Accounting Weapon*. Everything works on a fictional company, Tallowmere Supply Co., until you switch it to your own.
 
 > **This release goes with Part 1: the Cash-Flow Analyst**, plus the team's foundation (memory, approvals, task list, dashboard and weekly data). The Junior Auditor arrives with Part 2 and the Personal Assistant with Part 3. See [RELEASES.md](RELEASES.md).

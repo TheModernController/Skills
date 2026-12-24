@@ -21,7 +21,7 @@ import approve_assumption  # noqa: E402  (the one place that writes the register
 def read(path: Path) -> list[dict]:
     if not path.exists():
         return []
-    with path.open(newline="", encoding="utf-8") as f:
+    with path.open(newline="", encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
 
 

@@ -6,6 +6,7 @@ bot="${1:?usage: setup/init-bot.sh analyst|auditor|assistant}"
 kit="$(cd "$(dirname "$0")/.." && pwd)"
 case "$bot" in analyst|auditor|assistant) ;; *) echo "unknown bot: $bot" >&2; exit 1 ;; esac
 umask 077
+if [ "$bot" = analyst ]; then mkdir -p "$kit/Initial Financial Information"; fi
 mkdir -p "$kit/state/$bot" "$kit/work/$bot/runs" "$kit/work/$bot/proposals"
 # Every bot's outbox exists from the start: other bots mount them read-only, and Docker would
 # otherwise create a missing mount folder owned by root.

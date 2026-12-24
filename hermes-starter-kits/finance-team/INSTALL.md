@@ -1,5 +1,7 @@
 # Install: the finance team on Windows 11
 
+**Following the video?** Your first dashboard uses the included example. You do not need your own reports yet. After practice, follow [guided setup](ONBOARD.md).
+
 These steps set up the Cash-Flow Analyst and the records keeper in a dedicated Linux environment on your PC, then replay two weeks of the fictional example.
 
 - **Time:** about 45 minutes, most of it downloads, plus 20–30 minutes if you connect Google.

@@ -126,7 +126,7 @@ def backend(p: Paths):
 def publisher(p: Paths, b=None):
     if b is None:
         b, _ = backend(p)
-    return dashboard.Publisher(b, p.team, company_name(p), f"{company_name(p)}: cash dashboard (fictional data)")
+    return dashboard.Publisher(b, p.team, company_name(p), f"{company_name(p)}: cash dashboard" + (" (fictional data)" if p.company.name == "tallowmere-supply" else ""))
 
 
 def briefing_for(p: Paths, run_id: str) -> str | None:

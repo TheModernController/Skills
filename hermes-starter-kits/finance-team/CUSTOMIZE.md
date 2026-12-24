@@ -1,26 +1,62 @@
 # Use your own company
 
+**Starting with your own reports?** [Use the guided setup](ONBOARD.md) to go from the practice company to your first forecast. The manual templates below are an alternative.
+
 Replay the fictional example first ([INSTALL.md](INSTALL.md) steps 1–11), until the first-run check passes and you've seen two weekly updates. Then switch to your own company. Everything below happens in the distro window, in `~/finance-team`.
 
 > **Real data is your decision.** The analyst sends what it reads to the Claude API, billed to your workspace, and the keeper publishes figures to your Google Sheet if you connect one. Before you load real records, check what each container can read (the `volumes:` in `docker/compose.yaml`) and whether your organization allows it. Start with a copy of the data, or a lightly anonymised one.
 
-## The idea in one paragraph
+## Which folder do I use?
 
-Your company has **standing records**, which change rarely: the profile, policies, customer payment history, payroll calendar and supplier terms. These live in `company/<your-company>/`. Each week, a **data drop** brings the moving parts: bank balances and transactions, GL cash, open receivables and payables, and the check register. Drops go into `inbox/<your-company>/<as-of>/`.
-
-The first forecast is made from the company folder alone, and each drop then rolls it forward a week.
+| When | Where | What to do |
+|---|---|---|
+| Practising with the video | `company/tallowmere-supply` | The example comes filled in. Leave it as it is. |
+| Your first forecast | `company/acme-ltd` in this example | Fill the eight templates below once. |
+| Your starting assumptions | `approvals/assumption-register.csv` | Record your approved estimates in Step 3. |
+| Following weeks | `inbox/acme-ltd/YYYY-MM-DD` | Use a new Sunday folder for each week. See [Weekly files](DATA-DROPS.md). |
 
 ## 1. Create your company folder
+
+In the Linux window you used during setup, run `cd ~/finance-team`. Copy the command below into a text editor first. Change three things before you paste it into the Linux window.
+
+- `acme-ltd` is the short folder name. Use lowercase letters, numbers and hyphens. Use this same name in Steps 4 and 5.
+- `"Acme Ltd"` is the business name on the dashboard. Keep the quotes.
+- `2027-01-31` is the date your opening reports agree on. Use year-month-day.
+
+**Use this once when leaving the example.** The command backs up the existing approval files and clears the working register and log. If you already use this kit for a real company, stop here and keep its records separate.
 
 ```bash
 python3 scripts/new_company.py acme-ltd --name "Acme Ltd" --as-of 2027-01-31 --start-approvals
 ```
 
-- **What it creates:** `company/acme-ltd/`, with every file the forecast reads. The files have the right names and columns, and no rows.
-  - It also writes `company-profile.csv`, which holds the name shown on the workbook and dashboard, and the starting as-of date.
-- **`--start-approvals`:** moves the example's approved assumptions to `approvals/archive-<timestamp>/` and starts an empty register for you. Nothing is deleted.
+Press **Windows + E**, then **Ctrl + L**. Paste the company address printed after the command and press **Enter**. Open **START-HERE.txt** for your checklist.
 
-## 2. Fill the starting files from your exports
+With the guide's default installation and example name, the address looks like this.
+
+```text
+\\wsl.localhost\hermes-finance\home\finance\finance-team\company\acme-ltd
+```
+
+Use the address your setup printed if your names differ. The company profile is already filled in.
+
+## 2. Fill the eight starting templates
+
+Open the files in Excel. Copy the individual rows from your exports into the matching columns below the headings. Leave out report titles, subtotals and totals. Keep the existing filenames, headings and folders. Save each file as a comma-separated CSV. Check that dates still read `YYYY-MM-DD` and account codes keep their leading zeros.
+
+| Open this folder | What to put there |
+|---|---|
+| `ar` | The open invoices from your AR aging in one file, average days paid after due by customer in the other |
+| `ap` | Open bills from your AP aging |
+| `bank` | Closing balance on each bank statement |
+| `ledger` | Cash balances from your trial balance and the check register in separate files |
+| `commitments` | Scheduled payments, such as payroll and rent, that you have not already included in AP |
+| `policies` | Your minimum cash buffer in the `value` column |
+
+**For example,** if a customer owes $4,500 across two invoices, enter two rows in the AR open items file. Leave out the $4,500 total row so it is counted only once. The payment history file takes one row for that customer.
+
+The financing folder in the video and vendor terms are optional. You can make the first forecast without them.
+
+### Column reference
 
 Dates are `YYYY-MM-DD`. Amounts are plain numbers, positive, with no currency signs. Keep the column names; you can add columns of your own.
 
@@ -47,7 +83,7 @@ Dates are `YYYY-MM-DD`. Amounts are plain numbers, positive, with no currency si
 
 ## 3. Approve your starting assumptions
 
-Add rows to `approvals/assumption-register.csv`, in a spreadsheet if you like; the workers can't write this file. Each row needs:
+From your company folder, go up two levels to **finance-team**, then open **approvals / assumption-register.csv** in Excel. Start with customer payment timing, collections from sales you have yet to invoice, and weekly expenses outside AP and commitments. The example values below are illustrative. Use a separate row for each approved assumption and give it a unique ID, description and basis. Each row needs the following.
 - `status` `approved`;
 - `approved_by` and `approved_on`;
 - `version` 1.
@@ -93,7 +129,7 @@ A credit and a refund for the same overpayment cancel each other out: the foreca
 
 ## 4. Point the team at your company
 
-In `docker/.env`, set your company and switch example replay **off**:
+Return to the Linux window in `~/finance-team`. Replace `acme-ltd` with your short folder name before pasting. This selects your company and turns off the practice dates.
 
 ```bash
 sed -i '/^KIT_COMPANY=/d; /^KIT_EXAMPLE_REPLAY=/d' docker/.env
@@ -105,6 +141,8 @@ bash setup/team.sh start
 Your company gets its own team records (`team/acme-ltd/`): its own forecasts, memory and task list. Nothing from the example carries over. The example's records stay in `team/tallowmere-supply/`.
 
 ## 5. Check it, then make the first forecast
+
+Run one line at a time. Replace `acme-ltd` with your folder name. If a check fails, fix the named file and repeat the check before continuing.
 
 ```bash
 python3 scripts/check_company.py --company acme-ltd   # every FAIL line says what to fix

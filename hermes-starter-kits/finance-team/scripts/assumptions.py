@@ -22,7 +22,7 @@ FIELDS = ["proposal_id", "proposed_at", "assumption_id", "parameter", "value", "
 def read(path: Path):
     if not path.exists():
         return []
-    with path.open(newline="", encoding="utf-8") as f:
+    with path.open(newline="", encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
 
 

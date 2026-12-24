@@ -1,5 +1,22 @@
 # Weekly data drops
 
+## Choose your weekly process
+
+**Used the [guided setup](ONBOARD.md)?** Open `finance-team` in File Explorer. Under `inbox/my-company`, create a folder named for the Sunday ending the week, for example `2027-02-07`. Keep the original file names, tab names and headings for the reports you refresh.
+
+1. Save fresh bank balances, ledger cash, unpaid customer invoices and unpaid supplier bills, plus your updated check register if used. Leave out the payment history tab.
+2. Add bank transactions for the period. Include Account ID, Date, Description and Amount. Use negative numbers for payments.
+3. Close the files. Add an empty file named `READY` last, with no extension. In Hermes, ask ?Update the forecast and brief me.? Check the company and date on the dashboard before using the figures.
+4. Review the assumptions and commitments for the new final week. Your initial estimates cover only the original 13 weeks.
+
+This completes the guided weekly process. The fixed CSV names below apply to the sample and manual setup.
+
+## Practice company or manual CSV setup
+
+For the first forecast with manual templates, see [CUSTOMIZE.md](CUSTOMIZE.md). For subsequent weeks, follow the instructions below.
+
+In File Explorer, start in **finance-team**, open **inbox**, then open your company folder. Create a folder named for the Sunday you are reporting through, for example `2027-02-07`. Save the five required CSV files listed below directly inside it. Use the exact weekly filenames below. The date belongs on the folder.
+
 The Cash-Flow Analyst's forecast is refreshed from a weekly *drop*: a folder of CSV files for one week. You can save the files by hand, or another automation (an accounting export, a bank feed script) can deliver them.
 
 ## Where

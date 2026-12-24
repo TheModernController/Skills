@@ -122,7 +122,7 @@ def a1(r: int, c: int) -> str:
 
 
 def read_csv(p: Path) -> list[dict]:
-    with p.open(newline="", encoding="utf-8") as f:
+    with p.open(newline="", encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
 
 
@@ -456,7 +456,7 @@ def build_model(team: Path, run_id: str, briefing: str | None, company_name: str
     section("MISSING OR STALE INFORMATION", [plain_stale(s_) for s_ in refresh.get("stale", [])] or ["Nothing missing or stale."])
     text_rows.add(len(dash))
     dash.append(["Figures are calculated by forecast.py from the company's records and published by the team's records keeper; "
-                 "the briefing is written by the Cash-Flow Analyst, an AI assistant. Fictional data."])
+                 "the briefing is written by the Cash-Flow Analyst, an AI assistant." + (" Fictional data." if team.name == "tallowmere-supply" else "")])
 
     # Variance ----------------------------------------------------------------
     var = [["Last week against the previous forecast"]]

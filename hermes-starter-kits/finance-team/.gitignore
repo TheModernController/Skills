@@ -1,5 +1,6 @@
 # Runtime folders: your bots' state (including API keys and the Google key), outputs, the team's
 # records, and the weekly data drops. Never commit these.
+Initial Financial Information/
 state/
 work/
 team/

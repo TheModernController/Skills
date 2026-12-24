@@ -9,11 +9,12 @@ Run it yourself in the distro, from the kit folder (standard library only):
 It writes header-only CSVs with the right file names and columns, and a company-profile.csv.
 Fill them from your own exports (see CUSTOMIZE.md), then run scripts/check_company.py.
 
---start-approvals moves the current approvals/ files (the example company's assumptions) into
+--start-approvals copies the current approvals/ files (the example company's assumptions) into
 approvals/archive-<timestamp>/ and starts an empty register and approval log for your company.
 Nothing is deleted.
 """
 import argparse
+import os
 import csv
 import shutil
 import sys
@@ -78,14 +79,48 @@ def main(argv=None) -> int:
         write(appr / "approval-log.csv", LOG)
         print(f"Copied the previous approvals to {arch} and started an empty register and log.")
 
-    others = [d.name for d in (kit / "company").iterdir() if d.is_dir() and d.name != args.folder and not d.name.startswith((".", "_"))]
-    print("\nNext:")
-    print(f"  1. Fill the CSVs in company/{args.folder}/ from your exports, and set minimum_cash_buffer (see CUSTOMIZE.md).")
-    print("  2. Add your approved assumptions to approvals/assumption-register.csv (see CUSTOMIZE.md).")
-    if others:
-        print(f"  3. Other company folders are still there ({', '.join(others)}). Set KIT_COMPANY={args.folder} in docker/.env,")
-        print("     then restart the bot: cd docker && docker compose up -d analyst")
-    print(f"  {'4' if others else '3'}. Check it: python3 scripts/check_company.py --company {args.folder}")
+    def explorer(path):
+        distro = os.environ.get("WSL_DISTRO_NAME")
+        if distro and path.resolve().as_posix().startswith("/"):
+            return "\\\\wsl.localhost\\" + distro + str(path.resolve()).replace("/", "\\")
+        return str(path.resolve())
+
+    guide = [
+        f"{args.name} | Starting balances at {as_of}",
+        "",
+        "Open each CSV in Excel. Match your report columns to the headings.",
+        "Keep the headings and file names. Save as CSV in the same folder.",
+        "Use YYYY-MM-DD dates and plain numbers. Check dates after saving.",
+        "",
+    ]
+    instructions = [
+        "Bank statements - closing balance for each account",
+        "Trial balance - cash per account, using the same bank account IDs",
+        "Check register - include outstanding checks",
+        "AR aging - one line per unpaid customer invoice",
+        "Payment history - average days after due date by customer",
+        "AP aging - one line per unpaid vendor bill",
+        "Scheduled payments - payroll, rent and other items outside AP",
+        "Cash policy - enter the minimum cash buffer in the value column",
+    ]
+    for rel, instruction in zip(FILES, instructions):
+        guide += [rel.format(as_of=as_of.isoformat(), period=f"{as_of:%Y-%m}"), "  " + instruction, ""]
+    guide += [
+        "Check bank balances less outstanding checks against GL cash.",
+        "The company profile already contains your company name and starting date.",
+        "In the finance-team folder, open approvals/assumption-register.csv.",
+        "Follow CUSTOMIZE.md steps 3 to 5 to approve assumptions, select this company",
+        "and run the checks before refreshing the forecast.",
+        "",
+        f"Later weeks go in inbox/{args.folder}/YYYY-MM-DD/ under finance-team.",
+        "Use the Sunday date and the file names in DATA-DROPS.md.",
+    ]
+    (co / "START-HERE.txt").write_text("\n".join(guide) + "\n", encoding="utf-8")
+    print("Open File Explorer (Windows + E). Paste this path in the address bar and press Enter.")
+    print(explorer(co))
+    print("Open START-HERE.txt for your checklist. Fill the eight CSV templates.")
+    print("Then follow CUSTOMIZE.md, steps 3 to 5. The approvals folder is here")
+    print(explorer(kit / "approvals"))
     return 0
 
 

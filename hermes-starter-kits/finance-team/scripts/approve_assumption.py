@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 
 def read(path):
-    with path.open(newline="", encoding="utf-8") as f:
+    with path.open(newline="", encoding="utf-8-sig") as f:
         r = csv.DictReader(f)
         return r.fieldnames, list(r)
 

@@ -174,14 +174,35 @@ def parse_fields(name: str, rows: list[dict], dates: list[str], amounts: list[st
 
 
 # ----------------------------------------------------------------------------- validation
-def validate(drop: Path, state: dict, today: date, problems: Problems) -> dict:
+def validate(drop: Path, state: dict, today: date, problems: Problems, company=None) -> dict:
     """Checks completeness, dates, duplicates and balances. Returns the parsed drop."""
     try:
         as_of = date.fromisoformat(drop.name)
     except ValueError:
         problems.add("error", "bad_folder_name", f"drop folder '{drop.name}' must be named YYYY-MM-DD (the as-of date)")
         return {}
-    data = read_drop(drop, problems)
+    if company and (company / "onboarding.json").is_file() and not all((drop/n).exists() for n in DROP_FILES):
+        try:
+            from import_reports import read
+            prior = json.loads((company / "onboarding.json").read_text(encoding="utf8"))["mapping"]
+            tables, mapping, _ = read(drop, prior, weekly=True)
+            names = dict(bank="bank-balances.csv", ledger="gl-cash-balances.csv", checks="check-register.csv",
+                         ar="ar-open-items.csv", ap="ap-open-items.csv", transactions="bank-transactions.csv")
+            data = {}
+            for kind, rows in tables.items():
+                name = names[kind]
+                for row in rows:
+                    if kind in ("bank","ledger"):
+                        row.setdefault("account_name",row.get("account_id",row.get("bank_account_id")))
+                    for col in (DROP_FILES | OPTIONAL_FILES)[name]:
+                        row.setdefault(col,"")
+                data[name] = rows
+            data.setdefault("check-register.csv", [])
+        except Exception as exc:
+            problems.add("error", "unreadable", "Could not match the weekly reports. " + str(exc))
+            return {"as_of":as_of}
+    else:
+        data = read_drop(drop, problems)
     if any(p["code"] in ("unreadable", "missing_columns") for p in problems.errors()):
         return {"as_of": as_of, **data}
 
@@ -621,7 +642,7 @@ def cmd_init(a) -> int:
 
 def cmd_check(a) -> int:
     problems = Problems()
-    parsed = validate(Path(a.drop), load_state(Path(a.team)), date.fromisoformat(a.today) if a.today else date.today(), problems)
+    parsed = validate(Path(a.drop), load_state(Path(a.team)), date.fromisoformat(a.today) if a.today else date.today(), problems, Path(a.company) if a.company else None)
     print(json.dumps({"drop": a.drop, "as_of": str(parsed.get("as_of", "")), "ok": not problems.errors(), "problems": problems}, indent=2))
     return 0 if not problems.errors() else 1
 
@@ -749,7 +770,7 @@ def refresh_one(a, team: Path, company: Path, approvals: Path, drop: Path, state
     started = now_utc()
     attempt = f"{drop.name}_{started:%Y%m%dT%H%M%SZ}"
     problems = Problems()
-    parsed = validate(drop, state, today, problems)
+    parsed = validate(drop, state, today, problems, company)
 
     def fail(stage: str, extra: dict | None = None) -> dict:
         fd = fdir / "failed" / attempt

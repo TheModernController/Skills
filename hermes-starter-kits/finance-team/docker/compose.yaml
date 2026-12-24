@@ -54,6 +54,7 @@ services:
     volumes:
       - ../state/analyst:/opt/data
       - ../work/analyst:/workspace/analyst
+      - "../Initial Financial Information:/workspace/initial:ro"
       - ../team/${KIT_COMPANY:-tallowmere-supply}:/workspace/team:ro
       - ../team/${KIT_COMPANY:-tallowmere-supply}/context/analyst.md:/workspace/analyst/AGENTS.md:ro
       - ../team/${KIT_COMPANY:-tallowmere-supply}/forecast/runs:/workspace/analyst/forecasts:ro   # each published run, in the Webapp's file panel
